@@ -25,8 +25,8 @@ type Payload = {
 
 const allowedTypes = new Set(['임명장', '표창장']);
 const allowedBodyOrganizations = new Set(['종단', '香天寺']);
-const allowedIssuerTypes = new Set(['이사장', '香天寺']);
-const allowedSealTypes = new Set(['auto', 'organization', 'hyangcheonsa-juji', 'none']);
+const allowedIssuerTypes = new Set(['이사장', '총무원장', '香天寺']);
+const allowedSealTypes = new Set(['auto', 'organization', 'chongmuwonjang', 'hyangcheonsa-juji', 'none']);
 
 const ensureAwardTable = async (db: D1Database) => {
   await db.batch([
