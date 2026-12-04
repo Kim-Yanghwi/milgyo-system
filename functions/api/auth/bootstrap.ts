@@ -70,7 +70,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
     stage = 'password-hash';
     const passwordHash = await hashPassword(password);
     const normalizedPosition = position || '관리자';
-    const topLevelDepartments = new Set(['이사장','이사회','감사','종정','사무처','총무원','교육·포교원']);
+    const topLevelDepartments = new Set(['이사장','이사회','감사','종정','중앙종회','원로자문회의','사무처','총무원','교육·포교원']);
     const input = {
       name,
       username,

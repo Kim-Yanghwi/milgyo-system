@@ -25,7 +25,7 @@ import ManagementLayout from '../layouts/ManagementLayout.astro';
             <input type="date" class="employment-smart-date-native" data-date-picker tabindex="-1" aria-hidden="true" data-no-weekday />
             <span class="employment-smart-date-weekday" data-date-weekday hidden></span></div></div>
         <div class="form-field form-field--full"><label for="monastic-purpose">제출 용도 *</label><input id="monastic-purpose" name="purpose" maxlength="300" placeholder="예: 소속 종단 승적 확인용" required /></div>
-        <div class="form-field"><label for="monastic-signatory-title">발급명의 직함 *</label><select id="monastic-signatory-title" name="signatoryTitle" required><option value="이사장">이사장</option><option value="이사장 직무대리">이사장 직무대리</option></select></div>
+        <div class="form-field"><label for="monastic-signatory-title">발급명의 직함 *</label><select id="monastic-signatory-title" name="signatoryTitle" required><option value="이사장">이사장</option><option value="이사장 직무대리">이사장 직무대리</option><option value="총무원장">총무원장</option><option value="총무원장 직무대리">총무원장 직무대리</option></select></div>
         <div class="form-field"><label for="monastic-signatory-user">발급명의 성명 *</label><select id="monastic-signatory-user" name="signatoryUserId" data-signatory-select required><option value="">계정 목록을 불러오는 중입니다.</option></select></div>
         <div class="form-field"><label for="monastic-manager">담당자</label><input id="monastic-manager" name="managerName" maxlength="60" /></div>
         <div class="form-field"><label for="monastic-contact">연락처</label><input id="monastic-contact" name="contact" maxlength="80" /></div>
@@ -168,7 +168,7 @@ import ManagementLayout from '../layouts/ManagementLayout.astro';
         const toOpts=items=>items.map(u=>`<option value="${esc(u.id)}">${esc(u.name)} · ${esc(u.position||u.grade||'직위 미지정')}</option>`).join('');
         $('[data-signatory-select]').innerHTML=organizationUsers.length?toOpts(organizationUsers):'<option value="">선택 가능한 계정이 없습니다.</option>';
         const preferred=organizationUsers.find(u=>['이사장','이사장 직무대리'].includes(String(u.position||'').trim()))||organizationUsers.find(u=>String(u.id)===String(session.user.id))||organizationUsers[0];
-        if(preferred){$('[data-signatory-select]').value=String(preferred.id);if(['이사장','이사장 직무대리'].includes(String(preferred.position||'').trim()))$('[name=signatoryTitle]').value=String(preferred.position).trim();}
+        if(preferred){$('[data-signatory-select]').value=String(preferred.id);if(['이사장','이사장 직무대리','총무원장','총무원장 직무대리'].includes(String(preferred.position||'').trim()))$('[name=signatoryTitle]').value=String(preferred.position).trim();}
         updateIssuanceState();
         $('[name=managerName]').value=session.user.name||'';loadLedger();
       };

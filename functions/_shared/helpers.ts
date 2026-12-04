@@ -30,7 +30,7 @@ export const clean = (value: unknown, maxLength: number) => {
 
 export const normalizePositionValue = (value: unknown) => {
   const position = clean(value, 40);
-  return position === '교육부장' ? '교무부장' : position;
+  return position;
 };
 
 
@@ -49,7 +49,6 @@ const legacyOfficeDepartment = (name: string, position = '') => {
 const legacyDepartmentName = (name: string, position = '') => {
   const restored = restoreAssociationDepartment(name);
   if (restored === '신도회') return ASSOCIATION_DEPARTMENT;
-  if (restored === '교육부') return '교무부';
   return legacyOfficeDepartment(restored, position);
 };
 
@@ -94,6 +93,8 @@ const DEPARTMENT_HEAD_TITLES: Record<string, string> = {
   '이사회': '이사장',
   '감사': '감사',
   '종정': '종정',
+  '중앙종회': '중앙종회의장',
+  '원로자문회의': '원로자문회의 의장',
   '사무처': '사무총장',
   '사무국': '사무국장',
   '재정국': '재정국장',
@@ -106,6 +107,9 @@ const DEPARTMENT_HEAD_TITLES: Record<string, string> = {
   '총무부': '총무부장',
   '교무부': '교무부장',
   '재무부': '재무부장',
+  '포교부': '포교부장',
+  '교육부': '교육부장',
+  '비서실': '비서실장',
   '법무감사부': '법무감사부장',
   '문화복지부': '문화복지부장',
   '교육·포교원': '교육·포교원장',
@@ -113,6 +117,13 @@ const DEPARTMENT_HEAD_TITLES: Record<string, string> = {
   '진향회(향천사)': '진향회장',
   '신도회': '진향회장',
   '사찰운영위원회': '사찰운영위원장',
+  '법규심의위원회': '법규심의위원장',
+  '윤리심의위원회': '윤리심의위원장',
+  '승적심사위원회': '승적심사위원장',
+  '소청심사위원회': '소청심사위원장',
+  '선거관리위원회': '선거관리위원장',
+  '공적심사위원회': '공적심사위원장',
+  '승려복지위원회': '승려복지위원장',
 };
 
 /** 담당부서 선택값을 문서 발신명의용 부서장 직책으로 변환합니다. */
@@ -394,7 +405,7 @@ const BUILT_IN_TEMPLATES = [
     fields: [
       { id: 'subject', label: '결산 건명', type: 'text', required: true, width: 'full' },
       { id: 'submissionDate', label: '제출일', type: 'date', required: true, width: 'half' },
-      { id: 'organization', label: '제출기구', type: 'select', required: true, options: ['사무처', '사무국', '총무원', '부원장', '총무부', '교무부', '재무부', '법무감사부', '문화복지부', '교육·포교원', '재정국', '준법윤리국', '국제교류국', '문화홍보국', '사회공헌국', '사찰운영위원회', '진향회(향천사)', '활동거점', '기타'], width: 'half' },
+      { id: 'organization', label: '제출기구', type: 'select', required: true, options: ['사무처', '사무국', '총무원', '부원장', '총무부', '교무부', '재무부', '포교부', '교육부', '법무감사부', '문화복지부', '비서실', '교육·포교원', '재정국', '준법윤리국', '국제교류국', '문화홍보국', '사회공헌국', '사찰운영위원회', '법규심의위원회', '윤리심의위원회', '승적심사위원회', '소청심사위원회', '선거관리위원회', '공적심사위원회', '승려복지위원회', '중앙종회', '원로자문회의', '진향회(향천사)', '활동거점', '기타'], width: 'half' },
       { id: 'submitter', label: '제출자', type: 'text', required: true, width: 'half' },
       { id: 'fiscalYear', label: '사업연도', type: 'number', required: true, defaultValue: '{{CURRENT_YEAR}}', width: 'half' },
       { id: 'businessName', label: '주요 사업명', type: 'text', required: true, width: 'full' },
@@ -407,7 +418,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 결산 건명: {{subject}}\n2. 제출일: {{submissionDate}}\n3. 제출기구 / 제출자: {{organization}} / {{submitter}}\n4. 사업연도: {{fiscalYear}}년도\n5. 주요 사업명: {{businessName}}\n6. 수입내역\n{{incomeDetails}}\n\n7. 지출내역\n{{expenseDetails}}\n\n8. 잔액 또는 미정산금\n{{balance}}\n\n9. 증빙자료 목록\n{{evidence}}\n\n10. 특이사항\n{{notes}}',
   },
   {
-    id: 'TPL-FIN-RELATED-PARTY', name: '이해관계인 거래 검토서', description: '재무회계규정 별지 제15호를 반영한 특수관계 거래·지급 적정성 검토 서식',
+    id: 'TPL-FIN-RELATED-PARTY', name: '이해관계인 거래 검토서', description: '재무회계규정 별지 제15호 및 종령 제9호 별지 제6호를 반영한 특수관계 거래·지급 적정성 검토 서식',
     docType: '기안', category: '계약서·협약서·양해각서 및 재산 관련 문서', titlePrefix: '[이해관계인 거래검토] ',
     fields: [
       { id: 'subject', label: '거래·지급 건명', type: 'text', required: true, width: 'full' },
@@ -448,7 +459,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 사업명: {{subject}}\n2. 검토구분 / 수익사업 유형: {{actionType}} / {{businessType}}\n3. 정관·규정 근거: {{basis}}\n4. 운영기간: {{period}}\n5. 담당부서·담당자: {{departmentManager}}\n6. 예상 수입·지출\n  - 예상수입: {{expectedIncome}}원\n  - 예상지출: {{expectedExpense}}원\n7. 등록·허가·세무 검토\n{{permitTax}}\n\n8. 시설사용·계약관계\n{{facilityContract}}\n\n9. 위험요인·중단기준\n{{risk}}\n\n10. 승인단계 / 의결·승인번호: {{approval}} / {{decisionNo}}',
   },
   {
-    id: 'TPL-FIN-PROCUREMENT-REVIEW', name: '입찰참가 검토서', description: '재무회계규정 별지 제21호와 정관 제5조의2·제6조를 반영한 공공조달 사전검토 서식',
+    id: 'TPL-FIN-PROCUREMENT-REVIEW', name: '입찰참가 검토서', description: '재무회계규정 별지 제16호와 정관 제5조의2·제6조를 반영한 공공조달 사전검토 서식',
     docType: '기안', category: '계약서·협약서·양해각서 및 재산 관련 문서', titlePrefix: '[입찰참가 검토] ',
     fields: [
       { id: 'subject', label: '공고명', type: 'text', required: true, width: 'full' },
@@ -517,7 +528,7 @@ const BUILT_IN_TEMPLATES = [
       { id: 'cost', label: '임차료·취득가액 및 부대비용', type: 'textarea', required: true, defaultValue: '임차료·취득가액 및 부대비용 산정내역 확인 필요', width: 'full' },
       { id: 'insurance', label: '보험가입·보장범위', type: 'textarea', required: true, defaultValue: '보험가입 여부, 보장범위 및 만료일 확인 필요', width: 'full' },
       { id: 'management', label: '운행일지·주유·정비·보관 계획', type: 'textarea', required: true, defaultValue: '운행일지, 보험증권, 주유·정비 영수증 및 계약 관련 증빙을 관리대장과 연계하여 보관', width: 'full' },
-      { id: 'approval', label: '승인단계', type: 'select', required: true, options: ['사무총장 전결', '이사장 승인', '이사회 의결'], width: 'half' },
+      { id: 'approval', label: '승인단계', type: 'select', required: true, options: ['사무총장 전결', '이사장 승인', '이사회 의결', '총회 의결·주무관청 허가'], width: 'half' },
       { id: 'decisionNo', label: '의결·승인번호', type: 'text', required: false, width: 'half' },
     ],
     bodyTemplate: '1. 차량·계약명: {{subject}}\n2. 관리유형: {{managementType}}\n3. 업무용도\n{{purpose}}\n\n4. 사용예정자 / 계약·사용기간: {{user}} / {{period}}\n5. 임차료·취득가액 및 부대비용\n{{cost}}\n\n6. 보험가입·보장범위\n{{insurance}}\n\n7. 운행일지·주유·정비·보관 계획\n{{management}}\n\n8. 승인단계 / 의결·승인번호: {{approval}} / {{decisionNo}}',
@@ -540,7 +551,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 차량·계약명: {{subject}}\n2. 승계희망자: {{candidate}}\n3. 계약상대방 승계동의·요건\n{{contractConsent}}\n\n4. 잔여리스료·보증금·정산금\n{{remainingValue}}\n\n5. 승계대가·시가 산정근거\n{{priceBasis}}\n\n6. 법인 추가채무·위약금·손해 검토\n{{lossCheck}}\n\n7. 업무용 차량 운영·대체차량 영향\n{{operationImpact}}\n\n8. 이해관계인 의결회피 여부: {{recusal}}\n9. 이사회 의결번호: {{decisionNo}}\n10. 검토의견\n{{opinion}}',
   },
   {
-    id: 'TPL-DONATION-USE-PLAN', name: '목적지정 기부금 사용계획서', description: '후원금·보시금 관리규정 별지 제10호를 반영한 지정기부금 집행 계획 서식',
+    id: 'TPL-DONATION-USE-PLAN', name: '목적지정 기부금 사용계획서', description: '후원금·보시금 관리규정 세부서식(이사회가 정하는 서식)을 반영한 지정기부금 집행 계획 서식',
     docType: '기안', category: '후원금·보시금·목적지정 기부금 관련 중요 문서', titlePrefix: '[기부금 사용계획] ',
     fields: [
       { id: 'subject', label: '사업명', type: 'text', required: true, width: 'full' },
@@ -559,7 +570,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 사업명: {{subject}}\n2. 작성일자: {{draftDate}}\n3. 기부금 출처: {{donationSource}}\n4. 기부금액: {{donationAmount}}원\n5. 지정목적\n{{designatedPurpose}}\n\n6. 사용목적\n{{usePurpose}}\n\n7. 사용기간: {{startDate}} ~ {{endDate}}\n8. 사용예정금액: {{plannedAmount}}원\n9. 세부 사용계획\n{{details}}\n\n10. 증빙 예정자료\n{{evidence}}\n\n11. 검토사항\n{{reviewItems}}',
   },
   {
-    id: 'TPL-DONATION-SETTLEMENT', name: '목적지정 기부금 정산보고서', description: '후원금·보시금 관리규정 별지 제11호를 반영한 지정기부금 집행 결과·잔액 보고 서식',
+    id: 'TPL-DONATION-SETTLEMENT', name: '목적지정 기부금 정산보고서', description: '후원금·보시금 관리규정 세부서식(이사회가 정하는 서식)을 반영한 지정기부금 집행 결과·잔액 보고 서식',
     docType: '기안', category: '후원금·보시금·목적지정 기부금 관련 중요 문서', titlePrefix: '[기부금 정산] ',
     fields: [
       { id: 'subject', label: '사업명', type: 'text', required: true, width: 'full' },
@@ -579,7 +590,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 사업명: {{subject}}\n2. 작성일자: {{draftDate}}\n3. 지정목적\n{{designatedPurpose}}\n\n4. 기부금 총액: {{totalDonation}}원\n5. 사용금액: {{usedAmount}}원\n6. 잔액: {{balance}}원\n7. 사용기간: {{startDate}} ~ {{endDate}}\n8. 주요 집행내역\n{{executionDetails}}\n\n9. 첨부증빙\n{{evidence}}\n10. 잔액 처리: {{balancePlan}}\n11. 기부자 보고: {{donorReport}}\n12. 비고\n{{notes}}',
   },
   {
-    id: 'TPL-DONATION-PUBLIC-FUNDRAISING', name: '공개모금 검토서', description: '후원금·보시금 관리규정 별지 제12호를 반영한 공개모금 시행 전 검토 서식',
+    id: 'TPL-DONATION-PUBLIC-FUNDRAISING', name: '공개모금 검토서', description: '후원금·보시금 관리규정 세부서식(이사회가 정하는 서식)을 반영한 공개모금 시행 전 검토 서식',
     docType: '기안', category: '후원금·보시금·목적지정 기부금 관련 중요 문서', titlePrefix: '[공개모금 검토] ',
     fields: [
       { id: 'subject', label: '모금명', type: 'text', required: true, width: 'full' },
@@ -598,7 +609,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 모금명: {{subject}}\n2. 모금목적\n{{purpose}}\n\n3. 모금기간: {{startDate}} ~ {{endDate}}\n4. 모금대상: {{target}}\n5. 예상금액: {{expectedAmount}}원\n6. 안내문·홍보물: {{publicityMaterial}}\n7. 관계 법령 검토: {{legalReview}}\n8. 검토의견\n{{reviewOpinion}}\n\n9. 결정안: {{decision}}\n10. 결과보고 방법: {{resultReport}}\n11. 비고\n{{notes}}',
   },
   {
-    id: 'TPL-DONATION-RETURN-REVIEW', name: '후원금품 환급·반환 검토서', description: '후원금·보시금 관리규정 별지 제13호를 반영한 환급·반환 적정성 검토 서식',
+    id: 'TPL-DONATION-RETURN-REVIEW', name: '후원금품 환급·반환 검토서', description: '후원금·보시금 관리규정 세부서식(이사회가 정하는 서식)을 반영한 환급·반환 적정성 검토 서식',
     docType: '기안', category: '후원금·보시금·목적지정 기부금 관련 중요 문서', titlePrefix: '[후원금품 반환검토] ',
     fields: [
       { id: 'subject', label: '반환 검토 건명', type: 'text', required: true, width: 'full' },
@@ -618,7 +629,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 반환 검토 건명: {{subject}}\n2. 요청자: {{requester}}\n3. 접수일자 / 반환요청일: {{receivedDate}} / {{requestDate}}\n4. 금액 또는 물품: {{item}}\n5. 반환사유: {{reason}}\n6. 사용여부: {{usageStatus}}\n7. 검토의견\n{{reviewOpinion}}\n\n8. 결정안: {{decision}}\n9. 반환금액: {{returnAmount}}원\n10. 반환계좌: {{returnAccount}}\n11. 반환 처리 결과: {{result}}\n12. 비고\n{{notes}}',
   },
   {
-    id: 'TPL-FACILITY-INVESTMENT-REVIEW', name: '무상사용 시설 투자 검토서', description: '사찰시설 보전기금 운영규정 별지 제3호를 반영한 시설 투자·권리관계 검토 서식',
+    id: 'TPL-FACILITY-INVESTMENT-REVIEW', name: '무상사용 시설 투자 검토서', description: '사찰시설 보전기금 운영규정 세부서식 및 종령 제9호 별지 제1호를 반영한 시설 투자·권리관계 검토 서식',
     docType: '기안', category: '계약서·협약서·양해각서 및 재산 관련 문서', titlePrefix: '[시설투자 검토] ',
     fields: [
       { id: 'subject', label: '투자 건명', type: 'text', required: true, width: 'full' },
@@ -641,7 +652,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 투자 건명: {{subject}}\n2. 작성일자: {{reviewDate}}\n3. 시설 소재지: {{facilityAddress}}\n4. 소유자 / 사용관계: {{owner}} / {{usageRelation}}\n5. 사용기간: {{startDate}} ~ {{endDate}}\n6. 투자 내용 / 예정금액: {{investmentType}} / {{plannedAmount}}원\n7. 투자 필요성\n{{necessity}}\n\n8. 법인 목적사업 관련성\n{{purposeRelation}}\n\n9. 공사 후 권리관계: {{ownershipAfter}}\n10. 사용관계 종료 시 처리: {{endTreatment}}\n11. 이해관계 여부: {{relatedParty}}\n12. 검토의견\n{{reviewOpinion}}\n\n13. 결정안: {{decision}}',
   },
   {
-    id: 'TPL-CONTRACT-REVIEW', name: '공사·구매·용역 계약 검토서', description: '사찰시설 보전기금 운영규정 별지 제5호를 반영한 계약 사전검토 서식',
+    id: 'TPL-CONTRACT-REVIEW', name: '공사·구매·용역 계약 검토서', description: '사찰시설 보전기금 운영규정 세부서식 및 종령 제9호 별지 제4호를 반영한 계약 사전검토 서식',
     docType: '기안', category: '계약서·협약서·양해각서 및 재산 관련 문서', titlePrefix: '[계약검토] ',
     fields: [
       { id: 'subject', label: '계약명', type: 'text', required: true, width: 'full' },
@@ -663,7 +674,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 계약명: {{subject}}\n2. 작성일자: {{reviewDate}}\n3. 계약구분: {{contractType}}\n4. 계약상대방: {{counterparty}}\n5. 계약금액: {{amount}}원\n6. 계약기간: {{startDate}} ~ {{endDate}}\n7. 계약 필요성\n{{necessity}}\n\n8. 주요 계약내용\n{{mainTerms}}\n\n9. 견적 확인: {{quoteCheck}}\n10. 첨부서류\n{{documents}}\n11. 이해관계 여부: {{relatedParty}}\n12. 인허가·법령 검토: {{legalReview}}\n13. 검토의견\n{{reviewOpinion}}\n\n14. 결정안: {{decision}}',
   },
   {
-    id: 'TPL-SAFETY-PLAN', name: '안전관리계획서', description: '안전관리 및 보험가입 규정 별지 제1호를 반영한 행사·시설 안전관리 계획 서식',
+    id: 'TPL-SAFETY-PLAN', name: '안전관리계획서', description: '종령 제11호(안전관리 및 보험가입) 별지 제1호를 반영한 행사·시설 안전관리 계획 서식',
     docType: '기안', category: '그 밖에 법인의 권리·의무에 중요한 영향을 미치는 문서', titlePrefix: '[안전관리계획] ',
     fields: [
       { id: 'subject', label: '행사명', type: 'text', required: true, width: 'full' },
@@ -688,7 +699,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 행사명: {{subject}}\n2. 행사일시 / 장소: {{eventDateTime}} / {{place}}\n3. 주관기구: {{organization}}\n4. 운영책임자 / 안전관리담당자: {{manager}} / {{safetyManager}}\n5. 참가대상 / 예상인원: {{target}} / {{expectedCount}}명\n6. 행사유형: {{eventType}}\n7. 주요 일정\n{{schedule}}\n\n8. 주요 위험요인\n{{risks}}\n\n9. 사전 안전점검: {{precheck}}\n10. 보험가입 여부: {{insurance}}\n11. 응급조치 계획\n{{emergencyPlan}}\n\n12. 비상연락망\n{{emergencyContacts}}\n\n13. 보호자 동의 필요 여부: {{guardianConsent}}\n14. 개인정보 수집 여부: {{personalData}}\n15. 기타 유의사항\n{{notes}}',
   },
   {
-    id: 'TPL-INSURANCE-REVIEW', name: '보험가입 검토서', description: '안전관리 및 보험가입 규정 별지 제5호를 반영한 보험 필요성·보장내용 검토 서식',
+    id: 'TPL-INSURANCE-REVIEW', name: '보험가입 검토서', description: '종령 제11호(안전관리 및 보험가입) 별지 제5호를 반영한 보험 필요성·보장내용 검토 서식',
     docType: '기안', category: '계약서·협약서·양해각서 및 재산 관련 문서', titlePrefix: '[보험가입 검토] ',
     fields: [
       { id: 'subject', label: '행사명 또는 시설명', type: 'text', required: true, width: 'full' },
@@ -709,7 +720,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 행사명 또는 시설명: {{subject}}\n2. 검토일자: {{reviewDate}}\n3. 검토대상: {{targetType}}\n4. 예상 참가자 수: {{expectedCount}}명\n5. 주요 위험요인\n{{risks}}\n\n6. 검토 보험종류: {{insuranceType}}\n7. 보험가입 필요성: {{necessity}}\n8. 보험회사 / 기간: {{company}} / {{period}}\n9. 보장내용\n{{coverage}}\n10. 보험료 / 자기부담금: {{premium}}원 / {{deductible}}원\n11. 면책사항\n{{exclusions}}\n12. 검토의견\n{{reviewOpinion}}',
   },
   {
-    id: 'TPL-ACCIDENT-REPORT', name: '사고보고서', description: '안전관리 및 보험가입 규정 별지 제7호를 반영한 사고 발생·초동조치 보고 서식',
+    id: 'TPL-ACCIDENT-REPORT', name: '사고보고서', description: '종령 제11호(안전관리 및 보험가입) 별지 제7호를 반영한 사고 발생·초동조치 보고 서식',
     docType: '기안', category: '그 밖에 법인의 권리·의무에 중요한 영향을 미치는 문서', titlePrefix: '[사고보고] ',
     fields: [
       { id: 'subject', label: '사고명', type: 'text', required: true, width: 'full' },
@@ -734,7 +745,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 사고명: {{subject}}\n2. 보고일자 / 보고자: {{reportDate}} / {{reporter}}\n3. 사고일시 / 장소: {{incidentDateTime}} / {{place}}\n4. 관련 행사명: {{eventName}}\n5. 사고유형: {{incidentType}}\n6. 피해자 또는 관련자\n{{relatedPersons}}\n\n7. 사고경위\n{{circumstances}}\n\n8. 현장조치\n{{immediateAction}}\n\n9. 관계기관 신고: {{agencyReport}}\n10. 보호자 통지: {{guardianNotice}}\n11. 병원 이송: {{hospitalTransfer}}\n12. 보험가입 / 청구 필요: {{insurance}} / {{claimNeed}}\n13. 증빙자료\n{{evidence}}\n14. 재발방지 대책\n{{prevention}}\n15. 이사회 보고 필요 여부: {{boardReport}}',
   },
   {
-    id: 'TPL-RECURRENCE-PREVENTION', name: '재발방지 대책 보고서', description: '안전관리 및 보험가입 규정 별지 제8호를 반영한 사고 원인·개선조치 보고 서식',
+    id: 'TPL-RECURRENCE-PREVENTION', name: '재발방지 대책 보고서', description: '종령 제11호(안전관리 및 보험가입) 별지 제8호를 반영한 사고 원인·개선조치 보고 서식',
     docType: '기안', category: '그 밖에 법인의 권리·의무에 중요한 영향을 미치는 문서', titlePrefix: '[재발방지대책] ',
     fields: [
       { id: 'subject', label: '관련 사고명', type: 'text', required: true, width: 'full' },
@@ -754,7 +765,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 관련 사고명: {{subject}}\n2. 보고일자: {{reportDate}}\n3. 사고일시 / 장소: {{incidentDateTime}} / {{place}}\n4. 사고원인\n{{cause}}\n\n5. 피해내용\n{{damage}}\n\n6. 기존 조치사항\n{{existingActions}}\n\n7. 재발방지 대책\n{{prevention}}\n\n8. 시설보완 필요사항\n{{facilityImprovement}}\n\n9. 교육 또는 안내 필요사항\n{{education}}\n\n10. 보험 또는 보상 처리사항\n{{insuranceCompensation}}\n11. 추가 예산 필요 여부: {{budgetNeed}}\n12. 이사회 보고 여부: {{boardReport}}',
   },
   {
-    id: 'TPL-EDUCATION-PLAN', name: '교육계획서', description: '승려·법사·포교사 교육규정 별지 제2호를 반영한 교육과정 운영계획 서식',
+    id: 'TPL-EDUCATION-PLAN', name: '교육계획서', description: '종령 제7호(교육) 별지 제2호를 반영한 교육과정 운영계획 서식',
     docType: '기안', category: ROUTINE_CATEGORY, titlePrefix: '[교육계획] ',
     fields: [
       { id: 'subject', label: '교육명', type: 'text', required: true, width: 'full' },
@@ -778,7 +789,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 교육명: {{subject}}\n2. 교육목적\n{{purpose}}\n\n3. 교육대상: {{target}}\n4. 교육기간: {{startDate}} ~ {{endDate}}\n5. 교육장소 / 주관기구: {{place}} / {{organization}}\n6. 교육책임자: {{manager}}\n7. 강사 또는 수행지도자\n{{instructors}}\n\n8. 교육내용\n{{content}}\n\n9. 수료기준\n{{completionCriteria}}\n\n10. 평가방법\n{{evaluation}}\n11. 교육비: {{fee}}원\n12. 안전관리 사항\n{{safety}}\n13. 보험가입 여부: {{insurance}}\n14. 개인정보 처리사항\n{{privacy}}\n15. 이사회 보고·의결 여부: {{boardNeed}}',
   },
   {
-    id: 'TPL-APPOINTMENT-REVIEW', name: '위촉심사서', description: '승려·법사·포교사 교육규정 별지 제6호를 반영한 위촉 자격·활동범위 심사 서식',
+    id: 'TPL-APPOINTMENT-REVIEW', name: '위촉심사서', description: '종령 제4호(위촉) 별지 제1호를 반영한 위촉 자격·활동범위 심사 서식',
     docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[위촉심사] ',
     fields: [
       { id: 'subject', label: '위촉대상자 성명', type: 'text', required: true, width: 'full' },
@@ -799,7 +810,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 위촉대상자: {{subject}}\n2. 심사일자: {{reviewDate}}\n3. 위촉 예정 직분: {{position}}\n4. 교육수료 여부: {{educationCompleted}}\n5. 활동이력\n{{activityHistory}}\n\n6. 신행·수행 이력\n{{practiceHistory}}\n\n7. 윤리·징계 또는 민원 여부\n{{ethicsHistory}}\n\n8. 활동범위\n{{scope}}\n\n9. 위촉기간: {{startDate}} ~ {{endDate}}\n10. 보수·실비 지급 여부: {{payment}}\n11. 검토의견\n{{reviewOpinion}}\n\n12. 심사결과: {{result}}\n13. 이사회 의결일: {{boardDate}}',
   },
   {
-    id: 'TPL-DISMISSAL-REVIEW', name: '해촉심사서', description: '승려·법사·포교사 교육규정 별지 제10호를 반영한 해촉·활동제한 심사 서식',
+    id: 'TPL-DISMISSAL-REVIEW', name: '해촉심사서', description: '종령 제4호(위촉) 별지 제4호를 반영한 해촉·활동제한 심사 서식',
     docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[해촉심사] ',
     fields: [
       { id: 'subject', label: '심사대상자 성명', type: 'text', required: true, width: 'full' },
@@ -821,14 +832,14 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 심사대상자: {{subject}}\n2. 심사일자: {{reviewDate}}\n3. 위촉 직분 / 기간: {{position}} / {{startDate}} ~ {{endDate}}\n4. 해촉 사유\n{{reason}}\n\n5. 관련 사실\n{{facts}}\n\n6. 소명기회 부여 여부: {{hearing}}\n7. 자료반환 필요 여부: {{returnNeed}}\n8. 직위명·법인명칭 사용 제한 안내: {{nameUseNotice}}\n9. 심사결과: {{result}}\n10. 자료반환 완료 여부: {{returnStatus}}\n11. 직분명 사용중지 통지일: {{noticeDate}}\n12. 후속조치\n{{followUp}}\n\n13. 이사회 의결일: {{boardDate}}',
   },
   {
-    id: 'TPL-EVENT-PLAN', name: '법회·의례·수행 운영계획서', description: '법회·의례·수행 운영규정 별지 제1호를 반영한 행사 운영계획 서식',
+    id: 'TPL-EVENT-PLAN', name: '법회·의례·수행 운영계획서', description: '종령 제8호(법회·의례·수행) 별지 제1호를 반영한 행사 운영계획 서식',
     docType: '기안', category: ROUTINE_CATEGORY, titlePrefix: '[행사운영계획] ',
     fields: [
       { id: 'subject', label: '행사명', type: 'text', required: true, width: 'full' },
       { id: 'eventType', label: '구분', type: 'select', required: true, options: ['법회', '의례', '수행', '교육', '성지순례', '기타'], width: 'half' },
       { id: 'dateTime', label: '일시', type: 'text', required: true, width: 'half' },
       { id: 'place', label: '장소', type: 'text', required: true, width: 'half' },
-      { id: 'organization', label: '주관기구', type: 'select', required: true, options: ['총무원', '교육원', '포교원', '사무처', '사무국', '기타'], width: 'half' },
+      { id: 'organization', label: '주관기구', type: 'select', required: true, options: ['총무원', '교육부', '포교부', '교육·포교원', '사무처', '사무국', '기타'], width: 'half' },
       { id: 'manager', label: '운영책임자', type: 'text', required: true, width: 'half' },
       { id: 'leader', label: '진행자 또는 수행지도자', type: 'text', required: true, width: 'half' },
       { id: 'target', label: '대상자', type: 'text', required: true, width: 'half' },
@@ -844,7 +855,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 행사명: {{subject}}\n2. 구분 / 일시 / 장소: {{eventType}} / {{dateTime}} / {{place}}\n3. 주관기구: {{organization}}\n4. 운영책임자 / 진행자·수행지도자: {{manager}} / {{leader}}\n5. 대상자 / 예상 참여인원: {{target}} / {{expectedCount}}명\n6. 주요 내용\n{{content}}\n\n7. 준비물\n{{supplies}}\n\n8. 참가비·보시금·교육비 여부: {{feeStatus}}\n  - 금액 또는 기준: {{feeDetails}}\n9. 필요예산: {{budget}}원\n10. 수입·지출 관리 담당: {{financeManager}}\n11. 안전관리 필요사항\n{{safety}}',
   },
   {
-    id: 'TPL-EVENT-RESULT', name: '법회·의례·수행 결과보고서 및 정산서', description: '법회·의례·수행 운영규정 별지 제2호를 반영한 행사 결과·정산 보고 서식',
+    id: 'TPL-EVENT-RESULT', name: '법회·의례·수행 결과보고서 및 정산서', description: '종령 제8호(법회·의례·수행) 별지 제2호를 반영한 행사 결과·정산 보고 서식',
     docType: '기안', category: '예산·결산·사업계획·사업실적 관련 문서', titlePrefix: '[행사결과·정산] ',
     fields: [
       { id: 'subject', label: '행사명', type: 'text', required: true, width: 'full' },
@@ -973,7 +984,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 신청자: {{subject}}\n2. 신청일: {{requestDate}}\n3. 부서 및 직위 / 연락처: {{departmentRole}} / {{contact}}\n4. 휴가 구분: {{leaveType}}\n5. 휴가기간: {{startDate}} ~ {{endDate}} (총 {{days}}일)\n6. 휴가사유\n{{reason}}\n\n7. 비상연락처: {{emergencyContact}}\n8. 업무 인수인계 사항: {{handoverStatus}}\n  - 인수자: {{handoverPerson}}\n  - 세부내용\n{{handoverDetails}}',
   },
   {
-    id: 'TPL-ETHICS-REVIEW', name: '윤리심의 요청서', description: '윤리강령 및 징계규정 별지 제4호를 반영한 윤리위반 조사결과 심의 요청 서식',
+    id: 'TPL-ETHICS-REVIEW', name: '윤리심의 요청서', description: '종령 제13호(윤리심의) 별지 제4호를 반영한 윤리위반 조사결과 심의 요청 서식',
     docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[윤리심의 요청] ',
     fields: [
       { id: 'subject', label: '사안명', type: 'text', required: true, width: 'full' },
@@ -994,7 +1005,7 @@ const BUILT_IN_TEMPLATES = [
     bodyTemplate: '1. 사안명: {{subject}}\n2. 요청일자 / 요청자: {{requestDate}} / {{requester}}\n3. 조사대상자: {{subjectPerson}}\n4. 주요 위반내용\n{{violation}}\n\n5. 관련 규정\n{{rules}}\n\n6. 피해내용\n{{damage}}\n\n7. 조사결과 요약\n{{investigationSummary}}\n\n8. 소명기회 부여 여부: {{hearing}}\n9. 임시조치 여부: {{temporaryAction}}\n10. 징계의견\n{{disciplineOpinion}}\n\n11. 보호조치 의견\n{{protectionOpinion}}\n\n12. 재발방지 의견\n{{preventionOpinion}}\n\n13. 첨부자료\n{{attachments}}',
   },
   {
-    id: 'TPL-DISCIPLINE-REVIEW', name: '징계심의서', description: '윤리강령 및 징계규정 별지 제5호를 반영한 징계양정·가중·감경 심의 서식',
+    id: 'TPL-DISCIPLINE-REVIEW', name: '징계심의서', description: '종령 제13호(윤리심의) 별지 제5호를 반영한 징계양정·가중·감경 심의 서식',
     docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[징계심의] ',
     fields: [
       { id: 'subject', label: '조사대상자', type: 'text', required: true, width: 'full' },
@@ -1014,6 +1025,61 @@ const BUILT_IN_TEMPLATES = [
       { id: 'discipline', label: '징계안', type: 'select', required: true, options: ['주의', '경고', '시정명령', '교육명령', '활동제한', '직무정지', '해촉', '자격정지', '제명', '손해배상', '관계기관 신고', '수료취소', '인증취소', '위촉취소', '자료반환', '기타'], width: 'half' },
     ],
     bodyTemplate: '1. 조사대상자: {{subject}}\n2. 심의일자 / 소속·직분: {{reviewDate}} / {{affiliation}}\n3. 위반행위\n{{violation}}\n\n4. 관련 규정\n{{rules}}\n\n5. 피해내용\n{{damage}}\n\n6. 고의성 / 중대성 / 반복성: {{intent}} / {{severity}} / {{repetition}}\n7. 피해회복 여부: {{recovery}}\n8. 소명내용\n{{statement}}\n\n9. 가중사유\n{{aggravating}}\n\n10. 감경사유\n{{mitigating}}\n\n11. 심의의견\n{{opinion}}\n\n12. 징계안: {{discipline}}',
+  },
+  {
+    id: 'TPL-AWARD-RECOMMEND', name: '포상 추천서', description: '종령 제18호(포상) 별지 제1호를 반영한 포상 추천 서식',
+    docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[포상 추천] ',
+    fields: [
+      { id: 'subject', label: '추천 대상자', type: 'text', required: true, width: 'full' },
+      { id: 'requestDate', label: '추천일자', type: 'date', required: true, width: 'half' },
+      { id: 'recommender', label: '추천자', type: 'text', required: true, width: 'half' },
+      { id: 'affiliation', label: '소속 또는 직분', type: 'text', required: true, width: 'half' },
+      { id: 'awardType', label: '포상 종류', type: 'text', required: true, width: 'half' },
+      { id: 'merit', label: '공적 요지', type: 'textarea', required: true, width: 'full' },
+      { id: 'attachments', label: '첨부자료(공적조서 등)', type: 'textarea', required: false, width: 'full' },
+    ],
+    bodyTemplate: '1. 추천 대상자: {{subject}}\n2. 추천일자 / 추천자: {{requestDate}} / {{recommender}}\n3. 소속 또는 직분: {{affiliation}}\n4. 포상 종류: {{awardType}}\n5. 공적 요지\n{{merit}}\n\n6. 첨부자료\n{{attachments}}\n\n위와 같이 포상을 추천하오니 공적심사위원회의 심의를 요청합니다.',
+  },
+  {
+    id: 'TPL-WELFARE-APPLY', name: '복지지원 신청서', description: '종령 제15호(승려복지) 별지 제1호를 반영한 복지지원 신청 서식',
+    docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[복지지원 신청] ',
+    fields: [
+      { id: 'subject', label: '신청인', type: 'text', required: true, width: 'full' },
+      { id: 'requestDate', label: '신청일자', type: 'date', required: true, width: 'half' },
+      { id: 'affiliation', label: '소속 또는 직분', type: 'text', required: true, width: 'half' },
+      { id: 'contact', label: '연락처', type: 'text', required: true, width: 'half' },
+      { id: 'supportType', label: '지원 종류', type: 'text', required: true, width: 'half' },
+      { id: 'reason', label: '신청 사유', type: 'textarea', required: true, width: 'full' },
+      { id: 'attachments', label: '첨부자료', type: 'textarea', required: false, width: 'full' },
+    ],
+    bodyTemplate: '1. 신청인: {{subject}}\n2. 신청일자 / 연락처: {{requestDate}} / {{contact}}\n3. 소속 또는 직분: {{affiliation}}\n4. 지원 종류: {{supportType}}\n5. 신청 사유\n{{reason}}\n\n6. 첨부자료\n{{attachments}}\n\n위와 같이 복지지원을 신청하오니 승려복지위원회의 심의를 요청합니다.',
+  },
+  {
+    id: 'TPL-CONFLICT-REPORT', name: '이해상충 신고서', description: '종령 제13호(윤리심의) 별지 제11호를 반영한 이해상충 신고 서식',
+    docType: '기안', category: '인사·보수·위촉·해촉·징계 관련 문서', titlePrefix: '[이해상충 신고] ',
+    fields: [
+      { id: 'subject', label: '신고인', type: 'text', required: true, width: 'full' },
+      { id: 'reportDate', label: '신고일자', type: 'date', required: true, width: 'half' },
+      { id: 'affiliation', label: '소속 또는 직분', type: 'text', required: true, width: 'half' },
+      { id: 'relatedParty', label: '관련 상대방', type: 'text', required: true, width: 'half' },
+      { id: 'matter', label: '관련 사안·업무', type: 'textarea', required: true, width: 'full' },
+      { id: 'details', label: '이해관계 내용', type: 'textarea', required: true, width: 'full' },
+      { id: 'recusal', label: '회피 여부', type: 'select', required: true, options: ['회피함', '회피 예정', '해당 없음'], width: 'half' },
+    ],
+    bodyTemplate: '1. 신고인: {{subject}}\n2. 신고일자 / 소속·직분: {{reportDate}} / {{affiliation}}\n3. 관련 상대방: {{relatedParty}}\n4. 관련 사안·업무\n{{matter}}\n\n5. 이해관계 내용\n{{details}}\n\n6. 회피 여부: {{recusal}}',
+  },
+  {
+    id: 'TPL-INVITATION-APPLY', name: '초청신청서', description: '종령 제12호(국제교류) 별지 제1호를 반영한 초청 신청 서식',
+    docType: '기안', category: '일반(경미한 내부보고·단순사무 — 전결대상)', titlePrefix: '[초청 신청] ',
+    fields: [
+      { id: 'subject', label: '초청 대상자', type: 'text', required: true, width: 'full' },
+      { id: 'requestDate', label: '신청일자', type: 'date', required: true, width: 'half' },
+      { id: 'country', label: '국적·소속', type: 'text', required: true, width: 'half' },
+      { id: 'period', label: '초청 기간', type: 'text', required: true, width: 'half' },
+      { id: 'purpose', label: '초청 목적', type: 'textarea', required: true, width: 'full' },
+      { id: 'support', label: '체재비·보증 등 지원내용', type: 'textarea', required: false, width: 'full' },
+    ],
+    bodyTemplate: '1. 초청 대상자: {{subject}}\n2. 신청일자 / 국적·소속: {{requestDate}} / {{country}}\n3. 초청 기간: {{period}}\n4. 초청 목적\n{{purpose}}\n\n5. 지원내용\n{{support}}',
   },
 ] as const;
 

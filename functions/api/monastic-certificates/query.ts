@@ -17,7 +17,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       env.DB.prepare(`SELECT CAST(id AS TEXT) AS id,name,position,grade,department FROM system_users WHERE active=1 ORDER BY name,id`),
     ]);
     const organizationUsers = users.results || [];
-    const signatories = organizationUsers.filter((u: any) => ['이사장', '이사장 직무대리'].includes(String(u.position || '').trim()));
+    const signatories = organizationUsers.filter((u: any) => ['이사장', '이사장 직무대리', '총무원장', '총무원장 직무대리'].includes(String(u.position || '').trim()));
     return json({ ok: true, registry: (registry.results || []).slice(0, 50), hasMoreRegistry: (registry.results || []).length > 50,
       organizationUsers, signatories, me: auth.user, canIssue: organizationUsers.length > 0 });
   }

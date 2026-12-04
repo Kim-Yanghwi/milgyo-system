@@ -5,7 +5,7 @@ interface Env { DB: D1Database }
 type Payload = { operation?: string; requestId?: string; registryId?: string; issueDate?: string; purpose?: string;
   signatoryTitle?: string; signatoryUserId?: string; managerName?: string; contact?: string;
   includeLogoSqSeal?: boolean; id?: string; reason?: string };
-const titles = new Set(['이사장', '이사장 직무대리']);
+const titles = new Set(['이사장', '이사장 직무대리', '총무원장', '총무원장 직무대리']);
 export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   if (!env.DB) return json({ ok: false, message: '메인 D1(DB)이 연결되지 않았습니다.' }, 503);
   let p: Payload; try { p = await request.json(); } catch { return json({ ok: false, message: '요청 형식이 올바르지 않습니다.' }, 400); }
