@@ -72,10 +72,10 @@
   padding: 0 !important;
   border: 0 !important;
   color: #fff !important;
-  font-family: "Noto Serif KR", "Nanum Myeongjo", Batang, serif !important;
-  font-size: .98rem !important;
+  font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif !important;
+  font-size: 20px !important;
   font-weight: 700 !important;
-  letter-spacing: .025em !important;
+  letter-spacing: 0 !important;
 }
 .accounting-topbar__actions {
   display: flex !important;
@@ -287,7 +287,7 @@
 
 @media (max-width: 780px) {
   .accounting-brand__wordmark { width: 132px !important; }
-  .accounting-brand__system-name { font-size: .88rem !important; }
+  .accounting-brand__system-name { font-size: 16px !important; }
   .accounting-app .acc-shell,
   .special-app .shell,
   .ops-app .shell,

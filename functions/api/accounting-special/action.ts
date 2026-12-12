@@ -243,6 +243,7 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
       const purpose = clean(payload.purpose, 200) || '연말정산 확인용';
       const confirmationChairman = clean(payload.confirmationChairman, 100) || clean(payload.issuingChairman, 100) || me.name;
       const issuingChairman = clean(payload.issuingChairman, 100) || confirmationChairman;
+      const signatureMode = payload.signatureMode === 'org' ? 'org' : 'titled';
       const issueYear = Number(issueDate.slice(0, 4));
       const buddhistYear = issueYear + 544;
       const validDate = new Date(`${issueDate}T00:00:00Z`);
@@ -262,12 +263,12 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
         accountingDb.prepare(`UPDATE accounting_entities SET affiliation_registered_at=?,updated_at=? WHERE id=?`)
           .bind(registrationDate, now, entity.id),
         audit(accountingDb, 'issue', 'entity-certificate', id, me.id, me.name, {
-          certificateNo, entityId: entity.id, entityName: entity.name, issueDate, validUntil,
+          certificateNo, entityId: entity.id, entityName: entity.name, issueDate, validUntil, signatureMode,
         }, now),
       ]);
       return json({ ok: true, message: '소속증명원을 발급했습니다.', certificate: {
         id, certificateNo, affiliationName: '대한불교밀교종', headquartersAddress, templeDisplayName,
-        registrationDate, purpose, confirmationChairman, issuingChairman, issueDate, buddhistYear, validUntil,
+        registrationDate, purpose, confirmationChairman, issuingChairman, signatureMode, issueDate, buddhistYear, validUntil,
         entityName: entity.name, registrationNo: entity.registration_no || '', representative: entity.representative || '',
       }});
     }
